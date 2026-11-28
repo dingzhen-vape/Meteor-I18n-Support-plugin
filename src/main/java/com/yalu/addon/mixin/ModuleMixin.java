@@ -32,7 +32,8 @@ public abstract class ModuleMixin {
     @Shadow
     @Final
     public MeteorAddon addon;
-    @Unique
+    @Shadow
+    @Final
     public String name;
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onInit(CallbackInfo ci){
