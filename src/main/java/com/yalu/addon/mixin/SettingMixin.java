@@ -1,5 +1,6 @@
 package com.yalu.addon.mixin;
 
+import com.yalu.addon.Translator;
 import meteordevelopment.meteorclient.addons.AddonManager;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.settings.IVisible;
@@ -38,10 +39,7 @@ public class SettingMixin {
             }
         }
 
-        String PackageName = this.addon.name.replace(" ", "-");
-        if (PackageName.equals("Meteor-Client")){//历史遗留问题,我不想改语言文件
-            PackageName = "Meteor";
-        }
+        String PackageName = Translator.packageName(this.addon);
 
 
         String SettingKey = "Setting." + PackageName + "." + name;

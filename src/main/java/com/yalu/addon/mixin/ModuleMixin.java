@@ -38,10 +38,7 @@ public abstract class ModuleMixin {
     public void onInit(CallbackInfo ci){
         TRANSLATOR.reload(MC.getResourceManager());
 
-        String PackageName = this.addon.name.replace(" ", "-");
-        if (PackageName.equals("Meteor-Client")){//历史遗留问题,我不想改语言文件
-            PackageName = "Meteor";
-        }
+        String PackageName = Translator.packageName(this.addon);
 
         String ModuleKey = "Module." + PackageName + "." + this.name;
         String DescriptionKey = "Module." + PackageName + "." + this.name + ".Description";

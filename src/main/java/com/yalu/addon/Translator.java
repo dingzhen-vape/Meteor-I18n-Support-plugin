@@ -3,7 +3,8 @@ package com.yalu.addon;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.mojang.authlib.minecraft.client.MinecraftClient;
+import meteordevelopment.meteorclient.addons.AddonManager;
+import meteordevelopment.meteorclient.addons.MeteorAddon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.Identifier;
@@ -39,6 +40,28 @@ public class Translator {
         return name;
     }
 
+    /**
+     * 插件在语言文件键名和文件名里使用的包名。
+     * 与 ModuleMixin / SettingMixin 拼键名的规则保持一致：空格换 "-"，Meteor Client 历史遗留为 "Meteor"。
+     */
+    public static String packageName(MeteorAddon addon) {
+        String name = addon.name.replace(" ", "-");
+        if (name.equals("Meteor-Client")) {
+            return "Meteor";
+        }
+        return name;
+    }
+
+    /**
+     * 语言文件名。Identifier 的资源路径只允许 [a-z0-9_./-]，所以统一转小写并把非法字符替换掉。
+     * 例如 Meteor -> meteor.json，Meteor+ -> meteor-plus.json。
+     */
+    private static String fileName(MeteorAddon addon) {
+        return packageName(addon)
+            .toLowerCase(Locale.ROOT)
+            .replace("+", "-plus")
+            .replaceAll("[^a-z0-9_.-]", "_");
+    }
 
     public void reload(ResourceManager manager)
     {
@@ -71,23 +94,27 @@ public class Translator {
         //遍历所有已经获取的语言代码
         for(String langCode : langCodes)
         {
-            //设置路径
-            String langFilePath = "lang/" + langCode + ".json";
+            //遍历当前安装的插件，只加载各自包名对应的语言文件
+            for(MeteorAddon addon : AddonManager.ADDONS)
+            {
+                //设置路径：lang/<语言代码>/<包名>.json
+                String langFilePath = "lang/" + langCode + "/" + fileName(addon) + ".json";
 
-            //注册语言ID
-            Identifier langId = Identifier.fromNamespaceAndPath("yalu", langFilePath);
+                //注册语言ID
+                Identifier langId = Identifier.fromNamespaceAndPath("yalu", langFilePath);
 
-            for(Resource resource : manager.getResourceStack(langId))
-                try(InputStream stream = resource.open())
-                {
-                    Language.loadFromJson(stream, entryConsumer);
+                for(Resource resource : manager.getResourceStack(langId))
+                    try(InputStream stream = resource.open())
+                    {
+                        Language.loadFromJson(stream, entryConsumer);
 
-                }catch(IOException e)
-                {
-                    System.out.println("Failed to load translations for "
-                        + langCode + " from pack " + resource.sourcePackId());
-                    e.printStackTrace();
-                }
+                    }catch(IOException e)
+                    {
+                        System.out.println("Failed to load translations for "
+                            + langCode + " from pack " + resource.sourcePackId());
+                        e.printStackTrace();
+                    }
+            }
         }
     }
 }
